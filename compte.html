@@ -18,6 +18,8 @@
   .account h1 { font-size: clamp(28px, 6vw, 40px); margin: 0 0 12px; }
   .account p { color: #A9B1BD; }
   .account form { display: grid; gap: 12px; margin-top: 18px; }
+  #vapp { display: flex; margin-top: 18px; }
+  #vapp[hidden] { display: none; }
   .account input { font: inherit; padding: 14px 16px; border-radius: 14px; border: 1px solid #2A303B; background: #12151B; color: #F4F6F8; }
   .account input:focus { outline: 2px solid #D4FF3F; outline-offset: 1px; }
   .account .err { color: #FF7A45; min-height: 1.2em; margin: 0; }
@@ -39,6 +41,7 @@
     <section id="verify" hidden>
       <h1 id="vtitle">Confirme ton adresse</h1>
       <p id="vtext">Un dernier geste pour activer ton compte Volta.</p>
+      <a class="btn" id="vapp" hidden>Ouvrir dans l’app Volta</a>
       <form id="vform" novalidate>
         <p class="err" id="verr" role="alert"></p>
         <button class="btn" type="submit" id="vsubmit">Confirmer</button>
@@ -107,6 +110,16 @@
       document.getElementById('vtitle').textContent = 'Nouveau mot de passe';
       document.getElementById('vtext').textContent = 'Touche le bouton pour choisir ton nouveau mot de passe.';
       vbtn.textContent = 'Continuer';
+      // Sur un téléphone : l'app choisit le mot de passe elle-même. Le jeton
+      // part tel quel, il n'est utilisé que dans l'app. Le web reste en secours.
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+        var app = document.getElementById('vapp');
+        app.href = 'volta://app/auth/reset?token_hash=' + encodeURIComponent(hash) + '&type=recovery';
+        app.hidden = false;
+        document.getElementById('vtext').textContent = 'Ouvre l’app pour choisir ton nouveau mot de passe. Pas l’app sur ce téléphone ? Continue ici.';
+        vbtn.textContent = 'Continuer sur le web';
+        vbtn.classList.add('ghost');
+      }
     } else if (type === 'email_change') {
       document.getElementById('vtitle').textContent = 'Confirme ta nouvelle adresse';
       document.getElementById('vtext').textContent = 'Touche le bouton pour l’utiliser avec Volta.';
